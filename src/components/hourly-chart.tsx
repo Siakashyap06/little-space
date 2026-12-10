@@ -1,5 +1,5 @@
 import { cn, haptic } from "@/lib/utils";
-import { CROWD_META, hourLabel, type Crowd } from "@/lib/data";
+import { CROWD_META, hourLabel, levelToCrowd, type Crowd } from "@/lib/data";
 
 export type Bar = { hour: number; typical: number; live?: { crowd: Crowd } };
 
@@ -20,18 +20,19 @@ export function HourlyChart({
   nowHour?: number;
   selected?: number;
   onSelect?: (h: number) => void;
-  size?: "sm" | "lg";
+  size?: "sm" | "md" | "lg";
 }) {
   const lg = size === "lg";
-  const base = lg ? 160 : 59; // y of bar baseline
-  const scale = lg ? 160 : 66;
-  const guideBusy = lg ? 36 : 10;
-  const guideQuiet = lg ? 122 : 40;
-  const labelTop = lg ? 176 : 67;
-  const highlightH = lg ? 164 : 63;
+  const md = size === "md";
+  const base = lg ? 160 : md ? 112 : 59; // y of bar baseline
+  const scale = lg ? 160 : md ? 120 : 66;
+  const guideBusy = lg ? 36 : md ? 30 : 10;
+  const guideQuiet = lg ? 122 : md ? 86 : 40;
+  const labelTop = lg ? 176 : md ? 122 : 67;
+  const highlightH = lg ? 164 : md ? 116 : 63;
 
   return (
-    <div className={cn("relative w-full", lg ? "h-[200px]" : "h-[92px]")}>
+    <div className={cn("relative w-full", lg ? "h-[200px]" : md ? "h-[140px]" : "h-[92px]")}>
       {[
         ["Busy", guideBusy],
         ["Quiet", guideQuiet],
@@ -48,6 +49,8 @@ export function HourlyChart({
           const h = Math.max(6, b.typical * scale);
           const liveH = b.live ? LIVE_LEVEL[b.live.crowd] * scale : 0;
           const liveColor = b.live ? CROWD_META[b.live.crowd].dot : undefined;
+          const lvl = CROWD_META[levelToCrowd(b.typical)];
+          const hl = isNow && b.live ? CROWD_META[b.live.crowd].soft : lvl.soft;
           return (
             <button
               type="button"
@@ -63,23 +66,23 @@ export function HourlyChart({
             >
               {(isNow || isSel) && (
                 <span
-                  className={cn("absolute left-0 top-0 w-7 rounded-[6px] transition-colors", isNow ? "bg-moderate-soft" : "bg-brand-soft")}
-                  style={{ height: highlightH }}
+                  className="absolute left-0 top-0 w-7 rounded-[6px] transition-colors"
+                  style={{ height: highlightH, background: hl }}
                 />
               )}
               {isNow && b.live ? (
                 <>
-                  <span className="absolute left-[2px] w-[10px] rounded-b-[1px] rounded-t-[4px] bg-bar" style={{ top: base - h, height: h }} />
+                  <span className="absolute left-[2px] w-[10px] rounded-b-[1px] rounded-t-[4px]" style={{ top: base - h, height: h, background: lvl.dot, opacity: 0.35 }} />
                   <span className="absolute left-[15px] w-[9px] rounded-[4px]" style={{ top: base - liveH, height: liveH, background: liveColor }} />
                 </>
               ) : (
                 <span
-                  className={cn("absolute left-[2px] w-[19px] rounded-b-[1px] rounded-t-[4px] transition-colors", isSel && !isNow ? "bg-brand" : "bg-bar")}
-                  style={{ top: base - h, height: h }}
+                  className="absolute left-[2px] w-[19px] rounded-b-[1px] rounded-t-[4px] transition-[opacity,background-color]"
+                  style={{ top: base - h, height: h, background: lvl.dot, opacity: isSel ? 1 : 0.35 }}
                 />
               )}
               {isNow && (
-                <span className="absolute left-[2px] text-[9px] font-semibold text-moderate" style={{ top: lg ? 6 : 3 }}>
+                <span className="absolute left-[2px] text-[9px] font-semibold" style={{ top: lg ? 6 : 3, color: b.live ? CROWD_META[b.live.crowd].text : "#6e776f" }}>
                   Now
                 </span>
               )}
@@ -87,7 +90,7 @@ export function HourlyChart({
                 className={cn(
                   "absolute left-[2px] whitespace-nowrap",
                   lg ? "text-[11px]" : "text-[10px]",
-                  isNow ? "font-semibold text-moderate" : isSel ? "font-semibold text-brand" : "text-muted",
+                  isNow || isSel ? "font-semibold text-ink" : "text-muted",
                 )}
                 style={{ top: labelTop }}
               >

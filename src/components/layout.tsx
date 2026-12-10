@@ -1,10 +1,10 @@
 import * as React from "react";
-import { ChartNoAxesColumn, ChevronLeft, Coffee, Map as MapIcon, X } from "lucide-react";
+import { Bookmark, ChevronLeft, CircleUserRound, Coffee, Map as MapIcon, X } from "lucide-react";
 import { IconButton } from "@/components/ui/button";
 import { cn, haptic } from "@/lib/utils";
 import { useStore } from "@/lib/store";
 
-export type Tab = "explore" | "trends" | "rewards";
+export type Tab = "explore" | "saved" | "rewards";
 
 /** Points balance pill shown in every navigation bar. */
 export function PointsPill() {
@@ -49,8 +49,8 @@ export function NavBar({
 
 const TABS: { id: Tab; label: string; Icon: typeof MapIcon }[] = [
   { id: "explore", label: "Explore", Icon: MapIcon },
-  { id: "trends", label: "Trends", Icon: ChartNoAxesColumn },
-  { id: "rewards", label: "Rewards", Icon: Coffee },
+  { id: "saved", label: "Saved", Icon: Bookmark },
+  { id: "rewards", label: "Me", Icon: CircleUserRound },
 ];
 
 export function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) => void }) {
@@ -87,7 +87,11 @@ export function TabBar({ active, onChange }: { active: Tab; onChange: (t: Tab) =
 
 /** Bottom-anchored primary action, 12px above the tab bar (Figma y = 724). */
 export function BottomAction({ children }: { children: React.ReactNode }) {
-  return <div className="shrink-0 bg-gradient-to-t from-canvas from-70% to-canvas/0 px-5 pb-3 pt-3">{children}</div>;
+  return (
+    <div className="shrink-0 bg-gradient-to-t from-canvas from-70% to-canvas/0 px-5 pt-3" style={{ paddingBottom: "max(12px, var(--safe-bottom))" }}>
+      {children}
+    </div>
+  );
 }
 
 /** Standard screen: safe top + nav bar + scrollable body + optional bottom action. */

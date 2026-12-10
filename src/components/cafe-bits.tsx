@@ -1,7 +1,17 @@
+import { Coffee } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { hoursLine, type Cafe } from "@/lib/data";
 
 export function CafePhoto({ cafe, className, eager }: { cafe: Cafe; className?: string; eager?: boolean }) {
+  if (!cafe.photo)
+    return (
+      <span
+        aria-hidden
+        className={cn("flex shrink-0 select-none items-center justify-center rounded-[16px] bg-brand-soft text-brand", className)}
+      >
+        <Coffee className="h-[38%] w-[38%] min-h-4 min-w-4" strokeWidth={1.75} />
+      </span>
+    );
   return (
     <img
       src={cafe.photo}

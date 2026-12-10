@@ -3,14 +3,13 @@ import type { Tab } from "@/components/layout";
 
 export type Route =
   | { name: "explore" }
-  | { name: "preview"; cafeId: string }
   | { name: "details"; cafeId: string }
-  | { name: "trends"; cafeId: string }
   | { name: "update-crowd"; cafeId: string }
   | { name: "update-seating"; cafeId: string }
   | { name: "update-done"; cafeId: string }
   | { name: "rewards"; cafeId: string }
-  | { name: "redeemed"; redemptionId: string };
+  | { name: "redeemed"; redemptionId: string }
+  | { name: "saved" };
 
 export type Nav = {
   tab: Tab;

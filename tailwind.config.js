@@ -13,7 +13,7 @@ export default {
         brand: { DEFAULT: "#496952", deep: "#354f3d", soft: "#e8eee5" },
         quiet: "#496952",
         moderate: { DEFAULT: "#936d32", soft: "#f3ecdc", text: "#946321" },
-        busy: { DEFAULT: "#a55f4c", soft: "#f6e6e0" },
+        busy: { DEFAULT: "#b23b2a", soft: "#f8e3dd" },
         map: { bg: "#eae9e1", block: "#deded3", park: "#d4dfc9", road: "#fafaf6", label: "#858d83" },
         bar: "#ced8ca"
       },

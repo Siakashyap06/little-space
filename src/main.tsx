@@ -7,7 +7,8 @@ import "./index.css";
 import App from "./App";
 import { registerSW } from "virtual:pwa-register";
 
-registerSW({ immediate: true });
+if (import.meta.env.VITE_EMBED === "1") document.documentElement.classList.add("embed");
+else registerSW({ immediate: true });
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

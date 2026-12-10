@@ -1,4 +1,4 @@
-# Little Space
+# Nook
 
 A mobile web app for finding a café seat on the Lower East Side — see how busy a café is right now, check its typical hours, share a quick crowd update, and trade points for perks.
 

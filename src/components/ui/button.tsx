@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn, haptic } from "@/lib/utils";
 
 /** Pill buttons from the Figma "Primary button" component (54px, Inter Semi Bold 16). */
-const buttonVariants = cva(
+export const buttonVariants = cva(
   "inline-flex select-none items-center justify-center gap-[9px] whitespace-nowrap rounded-full font-semibold leading-[1.4] transition-[transform,background-color,opacity] duration-150 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-canvas disabled:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {

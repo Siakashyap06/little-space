@@ -11,10 +11,12 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["icon.svg", "apple-touch-icon.png", "cafes/*.jpg"],
-      workbox: { globPatterns: ["**/*.{js,css,html,svg,png,jpg,woff2}"] },
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,svg,png,jpg,woff2}"],
+      },
       manifest: {
-        name: "Little Space",
-        short_name: "Little Space",
+        name: "Nook",
+        short_name: "Nook",
         description: "Find a quiet café seat nearby, and help others find theirs.",
         theme_color: "#f8f7f2",
         background_color: "#f8f7f2",

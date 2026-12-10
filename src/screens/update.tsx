@@ -16,15 +16,14 @@ import {
 import { NavBar, Screen } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { ChoiceCard } from "@/components/ui/choice";
-import { OccupancyBadge } from "@/components/ui/badge";
 import { Card, Divider } from "@/components/ui/card";
 import { CafePhoto } from "@/components/cafe-bits";
-import { NOISE_LABEL, SEATING_LABEL, type Crowd, type Noise, type Seating } from "@/lib/data";
+import { NOISE_LABEL, NOTE_TAGS, SEATING_LABEL, type Crowd, type Noise, type Seating } from "@/lib/data";
 import { getCafe, useStore } from "@/lib/store";
 import { useNav } from "@/lib/nav";
 import { cn, haptic } from "@/lib/utils";
 
-export type Draft = { crowd?: Crowd; seating?: Seating; noise?: Noise };
+export type Draft = { crowd?: Crowd; seating?: Seating; noise?: Noise; tags?: string[] };
 export const DraftCtx = React.createContext<{ draft: Draft; setDraft: React.Dispatch<React.SetStateAction<Draft>> } | null>(null);
 function useDraft() {
   const d = React.useContext(DraftCtx);
@@ -32,13 +31,10 @@ function useDraft() {
   return d;
 }
 
-function Progress({ step, label }: { step: 1 | 2; label: string }) {
+function Progress({ step }: { step: 1 | 2 }) {
   return (
     <div className="flex flex-col gap-[10px]">
-      <div className="flex justify-between text-[12px]">
-        <p className="font-semibold text-brand">STEP {step} OF 2</p>
-        <p className="text-muted">{label}</p>
-      </div>
+      <p className="text-[12px] font-semibold text-brand">STEP {step} OF 2</p>
       <div className="flex gap-[6px]" role="progressbar" aria-valuemin={1} aria-valuemax={2} aria-valuenow={step}>
         <span className="h-1 flex-1 rounded-[2px] bg-brand" />
         <span className={cn("h-1 flex-1 rounded-[2px] transition-colors duration-300", step === 2 ? "bg-brand" : "bg-line")} />
@@ -47,13 +43,8 @@ function Progress({ step, label }: { step: 1 | 2; label: string }) {
   );
 }
 
-function Intro({ title, cafeName }: { title: string; cafeName: string }) {
-  return (
-    <div className="flex flex-col gap-1">
-      <h2 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.7px] text-ink">{title}</h2>
-      <p className="text-[12px] leading-[1.4] text-muted">{cafeName} · Your view, right now</p>
-    </div>
-  );
+function Intro({ title }: { title: string }) {
+  return <h2 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.7px] text-ink">{title}</h2>;
 }
 
 /** 05 Quick update — crowd level */
@@ -62,10 +53,10 @@ export function UpdateCrowdScreen({ cafeId }: { cafeId: string }) {
   const cafe = getCafe(cafeId);
   const { draft, setDraft } = useDraft();
 
-  const options: { id: Crowd; title: string; desc: string; icon: React.ReactNode }[] = [
-    { id: "quiet", title: "Not Busy", desc: "Lots of room around you", icon: <UserRound strokeWidth={1.75} /> },
-    { id: "moderate", title: "Moderate", desc: "A steady buzz, with room to settle", icon: <Users strokeWidth={1.75} /> },
-    { id: "busy", title: "Very Busy", desc: "Crowded, with little room to spare", icon: <UsersRound strokeWidth={1.75} /> },
+  const options: { id: Crowd; title: string; icon: React.ReactNode }[] = [
+    { id: "quiet", title: "Not Busy", icon: <UserRound strokeWidth={1.75} /> },
+    { id: "moderate", title: "Moderate", icon: <Users strokeWidth={1.75} /> },
+    { id: "busy", title: "Very Busy", icon: <UsersRound strokeWidth={1.75} /> },
   ];
 
   return (
@@ -80,28 +71,29 @@ export function UpdateCrowdScreen({ cafeId }: { cafeId: string }) {
       }
     >
       <div className="flex flex-col gap-[18px]">
-        <Progress step={1} label="Crowd level" />
-        <Intro title="How full is this café?" cafeName={cafe.name} />
+        <Progress step={1} />
+        <Intro title={`How full is ${cafe.name}?`} />
         <div className="flex flex-col gap-3" role="radiogroup" aria-label="Crowd level">
           {options.map((o) => (
             <ChoiceCard
               key={o.id}
-              className="h-24"
+              className="h-[76px]"
               selected={draft.crowd === o.id}
               onSelect={() => setDraft((d) => ({ ...d, crowd: o.id }))}
               icon={o.icon}
               title={o.title}
-              description={o.desc}
             />
           ))}
         </div>
-        <div className="flex gap-3 rounded-[16px] bg-brand-soft p-[14px]">
-          <HeartHandshake className="size-5 shrink-0 text-brand" strokeWidth={1.75} />
-          <div className="flex flex-col gap-1 leading-[1.4]">
-            <p className="text-[14px] font-semibold text-brand-deep">A little local knowledge. +10 points.</p>
-            <p className="text-[11px] text-muted">Help someone find their kind of space.</p>
+        {draft.crowd && (
+          <div key={draft.crowd} className="flex items-center gap-3 rounded-[16px] bg-brand-soft p-[14px] animate-rise" role="status">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-white animate-pop">
+              <HeartHandshake className="size-5" strokeWidth={2} />
+            </span>
+            <p className="flex-1 text-[14px] font-semibold leading-[1.4] text-brand-deep">A little local knowledge.</p>
+            <span className="shrink-0 rounded-full bg-brand px-3 py-1 text-[13px] font-semibold text-white animate-pop">+10 pts</span>
           </div>
-        </div>
+        )}
       </div>
     </Screen>
   );
@@ -110,7 +102,6 @@ export function UpdateCrowdScreen({ cafeId }: { cafeId: string }) {
 /** 06 Seating update — seats + optional noise */
 export function UpdateSeatingScreen({ cafeId }: { cafeId: string }) {
   const nav = useNav();
-  const cafe = getCafe(cafeId);
   const { submitReport } = useStore();
   const { draft, setDraft } = useDraft();
 
@@ -127,7 +118,7 @@ export function UpdateSeatingScreen({ cafeId }: { cafeId: string }) {
 
   const submit = () => {
     if (!draft.crowd || !draft.seating) return;
-    submitReport(cafeId, { crowd: draft.crowd, seating: draft.seating, noise: draft.noise });
+    submitReport(cafeId, { crowd: draft.crowd, seating: draft.seating, noise: draft.noise, tags: draft.tags });
     nav.replaceAfter("details", { name: "update-done", cafeId });
   };
 
@@ -137,20 +128,13 @@ export function UpdateSeatingScreen({ cafeId }: { cafeId: string }) {
       bodyClassName="pt-[22px]"
       action={
         <Button disabled={!draft.seating} className="disabled:opacity-40" onClick={submit}>
-          Submit update
+          Share update
         </Button>
       }
     >
       <div className="flex flex-col gap-[18px]">
-        <Progress step={2} label="Seating & noise" />
-        <Intro title="Any seats available?" cafeName={cafe.name} />
-        <div className="flex items-center gap-[10px]">
-          <p className="text-[12px] text-muted">Crowd level</p>
-          {draft.crowd && <OccupancyBadge crowd={draft.crowd} />}
-          <button type="button" onClick={nav.pop} className="-my-3 flex-1 py-3 text-right text-[12px] font-semibold text-brand">
-            Edit
-          </button>
-        </div>
+        <Progress step={2} />
+        <Intro title="Any seats available?" />
         <div className="flex flex-col gap-[10px]" role="radiogroup" aria-label="Seating">
           {seats.map((s) => (
             <ChoiceCard
@@ -197,6 +181,35 @@ export function UpdateSeatingScreen({ cafeId }: { cafeId: string }) {
             })}
           </div>
         </div>
+        <div className="flex flex-col gap-[10px]">
+          <div className="flex justify-between">
+            <p className="text-[17px] font-semibold text-ink">Anything worth knowing?</p>
+            <p className="text-[12px] text-muted">Optional</p>
+          </div>
+          <div className="flex flex-wrap gap-2" aria-label="Notes">
+            {NOTE_TAGS.map((t) => {
+              const on = draft.tags?.includes(t) ?? false;
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => {
+                    haptic();
+                    setDraft((d) => ({ ...d, tags: on ? (d.tags ?? []).filter((x) => x !== t) : [...(d.tags ?? []), t] }));
+                  }}
+                  className={cn(
+                    "flex h-9 items-center gap-1 rounded-full border px-3 text-[13px] transition-colors",
+                    on ? "border-brand bg-brand-soft font-semibold text-brand" : "border-line bg-white text-ink",
+                  )}
+                >
+                  {on && <Check className="size-[14px]" strokeWidth={2.5} />}
+                  {t}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
     </Screen>
   );
@@ -219,6 +232,7 @@ export function UpdateDoneScreen({ cafeId }: { cafeId: string }) {
     { icon: <Armchair className="size-4" strokeWidth={1.75} />, label: "Seating", value: seating ? SEATING_LABEL[seating] : "—" },
     { icon: <Volume1 className="size-4" strokeWidth={1.75} />, label: "Noise", value: noise ? NOISE_LABEL[noise] : "Not shared" },
   ];
+  const notes = mine?.tags ?? draft.tags ?? [];
 
   return (
     <Screen
@@ -239,7 +253,7 @@ export function UpdateDoneScreen({ cafeId }: { cafeId: string }) {
             </div>
           </div>
           <h2 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.6px] text-ink">Thanks for looking out.</h2>
-          <p className="text-[13px] leading-[1.4] text-muted">You’re helping others find a little space.</p>
+          <p className="text-[13px] leading-[1.4] text-muted">You’re helping others find their nook.</p>
         </div>
         <div className="flex items-center justify-between rounded-[16px] bg-brand-soft p-4">
           <div className="flex flex-col gap-[3px]">
@@ -267,6 +281,15 @@ export function UpdateDoneScreen({ cafeId }: { cafeId: string }) {
               <p className="text-[13px] font-semibold text-ink">{r.value}</p>
             </div>
           ))}
+          {notes.length > 0 && (
+            <div className="flex flex-wrap gap-[6px] pt-1">
+              {notes.map((t) => (
+                <span key={t} className="rounded-full bg-brand-soft px-[10px] py-1 text-[11px] font-medium text-brand">
+                  {t}
+                </span>
+              ))}
+            </div>
+          )}
         </Card>
       </div>
     </Screen>
